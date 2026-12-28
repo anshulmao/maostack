@@ -1,0 +1,27 @@
+# Workflow recipes — use only the relevant section
+
+## Release gate
+User approval must bind to exact proposed head. Check current base/head/PR state and required checks; preview READY is not proof of production. Separate flaky-runner evidence from actual regression. After authorized merge, compare tree with approved head, verify canonical deployment exact merged revision (or verified descendant), production readiness and read-only smoke. Use a bounded retry for known flakes and communicate failures honestly. Never send fake analytics, feedback or paid calls for smoke tests. Return exact refs and evidence; no unapproved merges or deletions.
+
+## Copy sync
+Trigger: export editable website/app copy or make multiple surfaces consistent. Inventory exact live or requested revision, record stable section IDs and source paths, distinguish intentional shared text vs context-specific differences. Export editable review document; extract highlights and unchanged sections separately. Use approved changes only, preserve links/media/captions/credits, and update canonical shared content where possible. Diff before/after, verify all relevant surfaces render desired text and links. Use existing writing-voice skill for edits that should sound like the author. Do not rewrite claims or factual metrics without source approval.
+
+## Trace to eval
+Trigger: improve product or agent behavior with examples. Establish permitted and de-identified data scope; prefer synthetic fixtures and aggregate evidence. Group by scenario, expected behavior, language, sources, ambiguity, edge and failure class. Separate dataset generation from evaluation; write rubric with observable criteria and human adjudication for borderline cases. Split calibration/holdout when feasible, record baseline and candidate version, cost/latency and cohort-level comparisons. Reproducible acceptance cases outrank broad subjective conclusions. No raw private logs, secret capture, or paid live traffic without permission.
+
+## Prototype lab
+Trigger: explore a new app/feature or reference-inspired experience. Research actual need and alternatives; extract design principles, not a proprietary clone. Choose one end-to-end flow and explicit non-goals; prioritize first interaction, safe local data, responsive touch/desktop, accessibility, offline/failure state, and export/persistence if relevant. Use appropriate design skills and captured visual checks. Deliver private preview/source where requested, test matrix, evidence, limitations and prioritized next experiments. Do not imply a local demo implements backend/real multiplayer/AI if it only mocks them.
+
+## Career packet
+Trigger: role URL plus current approved resume/evidence. Verify official listing, employer, geography, seniority, eligibility, sponsorship if disclosed, and open status. Use career-company-research for company brief and application-drafting for assessment, then select the strongest existing resume variant. Match requirement → evidence → gap and flag unsupported claims; distinguish confidentiality/publication clearance and actual metrics. Draft one-page résumé, targeted email or application answers only as requested; use writing-voice skill if applicable. Verify document pages and exact claims. Do not apply/send without approval; avoid providing covert assistance on restricted live assessments.
+
+## Interview rehearsal & learning sprint
+Translate role/brief into requirements and skill gaps, then one question or timed mock scenario at a time. Let user answer before scoring; provide rubric, specific critique, reference concepts and a targeted retry. For a learning sprint prioritize first-principles concepts, one hands-on build per week, and a tangible checkpoint. Distinguish practice from restricted live assessments.
+
+## Verified watch brief
+Re-use existing automations. Compare baseline to current, official sources/date/links, meaningful changes, actionable recommendation. Dedup by stable URL/ID. For roles preserve application status and distinguish verified closure from temporarily unavailable. For inbox/meetings avoid private cross-account sharing, preserve source/owner/deadline and approved audience; distinguish notes versus transcripts. For portfolio metrics aggregate and use date/timezone/bot/test filters, distinguish intent versus arrival, avoid raw identifiers. Quiet on unchanged routine results.
+
+## Habit exports, documents & calendar
+Habit export: normalize complete dates and active/archived items; distinguish missing, failed and partial; compare denominators before trends, one to three experiments, no diagnosis or unrequested tracker edits. PDF: input must be authorized, preserve source, verify page counts/ordering/size/links and output manifest. Calendar: confirm date/time/zone, AM/PM and venue, deduplicate by stable fixture ID, preview conflicts and uncertain dates; write only when authorized. Prefer existing file/calendar skills for execution.
+
+For role-tracker dry runs, `python scripts/merge_role_records.py existing.json observations.json` takes two arrays keyed by employer + listing_id; it prints a proposed merged array (no writes), preserves application_status and existing other fields, accepts open/closed only with official_source + checked_at, and records unverified observations without changing a known listing state. Review output before any tracker update; presence of a source string does not prove that source is genuine.

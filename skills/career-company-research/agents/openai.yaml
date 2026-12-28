@@ -1,0 +1,13 @@
+interface:
+  display_name: Career Company Research
+  short_description: Research companies and career opportunities
+  default_prompt: Use $career-company-research to give me a quick brief on this company.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

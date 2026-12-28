@@ -1,0 +1,14 @@
+interface:
+  display_name: Release Gate
+  short_description: Verify approved changes and live deployments
+  default_prompt: Use $release-gate to verify the requested release and return a precise
+    deployment receipt.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

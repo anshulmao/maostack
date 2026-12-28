@@ -1,0 +1,21 @@
+---
+name: orchestrate
+description: Coordinate complex, multi-step or independent agent work using fit-for-purpose models, clear worker contracts, isolated execution and verified integration. Use when Anshul says /orchestrate, asks for multiple agents, asks to implement an audit's findings, or requests a coordinated research/build/review workflow. Do not invoke for trivial single-step work or treat delegation as new authorization.
+---
+
+# Orchestrate — Maostack
+
+## Select roles
+- Check the host's actual available models and capabilities before dispatch. Anshul prefers the latest available Sol model for the lead agent, High or Extra-high reasoning when appropriate; use Astra only after his explicit approval. Prefer latest available Luna at High reasoning for bounded research, execution, checking, and formatting. Use Terra at Medium or High for visual inspection, UI testing and computer interaction when it is the better fit. On other platforms map these to general-purpose reasoning, efficient execution, and visual/multimodal specialists respectively. Never invent availability or substitute a paid escalation without approval.
+- One coordinator owns the outcome. Do simple or tightly coupled work directly; parallelize only genuinely independent work within host limits. Consider latency and total cost, not agent count. Choose capable specialists for hard work and ask for approval before escalating to expensive frontier models if not already authorized.
+
+## Execute the requested scope
+1. Establish success criteria, authorization, exact target/environment/checkpoint and constraints (including whether the user wants a report, changes, PR, or merge). Reuse existing thread or workspace when the user has a preference. Separate discoveries from edits and review from publishing.
+2. Assign distinct lanes and mutually exclusive writable files/worktrees; share sanitized read-only source/artifacts with exact revision and digest. Each brief must include expected behaviors, permitted tools/actions, inputs, completion criteria, evidence and handoff format; use [worker-contract.md](references/worker-contract.md). Set timeboxes proportionate to work, ask workers to unblock safe reversible issues and surface true blockers.
+3. In parallel do coordinator-only work: dependency reconciliation, risk review, evidence triage, integration. If starting from an audit, preserve its finding IDs and acceptance tests, confirm current base and repro, map each to one owner and independent verification. Do not silently drop a finding; mark confirmed, resolved, blocked, superseded or not reproduced with evidence. Use checkpoint-audit for broad diagnosis, release-gate for approval/deployment if available.
+4. Review worker outputs against the request and actual artifacts. Resolve conflicts via evidence, not votes. Retest consequential outcomes independently; label uncertainty, mocks, coverage limits and inaccessible environments. Only retry a known intermittent test when the exact failure supports that diagnosis. Never weaken a test just for a pass.
+5. Integrate changes (if authorized), verify through the entry point actually used, present concrete outcome/links, decisions required, open blockers and next steps. Keep user-facing updates concise. For code changes use a review PR by default unless the user explicitly directed another path. Never merge, publish, purchase, send external messages or alter unrelated settings without the applicable approval.
+6. When the process repeats, retain the reusable workflow, deterministic scripts, reusable schema and non-sensitive lessons rather than project-specific secrets, raw records, logs or machine paths. Use [maostack-index.md](references/maostack-index.md) for routing or planning the skill stack, [workflow-recipes.md](references/workflow-recipes.md) for under-served recurring work, and [portable-agents.md](references/portable-agents.md) for a model-neutral AGENTS.md.
+
+## Finish
+Return an outcome, not just worker status. For complex jobs include a concise status ledger: task/finding ID, lane, status, evidence or exact artifact, validation, outstanding action. Don't claim coverage from unexecuted cases or a deployment from an unverified push.
