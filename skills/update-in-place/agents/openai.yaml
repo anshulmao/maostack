@@ -1,0 +1,11 @@
+interface:
+  display_name: Update In Place
+  short_description: Update a live workbook without losing edits
+  default_prompt: Use $update-in-place to update my tracker in the same file.
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
