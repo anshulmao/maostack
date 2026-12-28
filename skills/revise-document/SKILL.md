@@ -38,7 +38,7 @@ Under it, list only the decisions that are theirs, numbered, each with your reco
 
 ## 4. Prove it
 
-From this skill's folder, run `scripts/maocheck.py diff OLD NEW`, then `scripts/maocheck.py lint NEW`. If the script is not installed, extract the text of both versions and compare them yourself.
+From this skill's folder, run `python3 scripts/maocheck.py diff OLD NEW`, then `python3 scripts/maocheck.py lint NEW`. If the script is not installed, extract the text of both versions and compare them yourself.
 
 Every line in the diff must trace to an agreed change or a consequence of one. Anything else is a mistake: revert it. Recompute totals from the line items. The diff covers wording only, so check table widths and formatting by eye. Render to PDF and look at each page for blank pages, split tables and stranded headings. Your renderer is not Word or PowerPoint, so name any page that finishes close to full.
 

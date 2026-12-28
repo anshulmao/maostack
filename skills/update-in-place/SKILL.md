@@ -15,7 +15,7 @@ The live file's location and the new information. If they say "don't change anyt
 
 ## 1. Take a fresh copy and look
 
-Copy the live file now, even if you have one from earlier, and keep that copy as BEFORE in a scratch folder, not beside the original. Note its modified time. Then run `scripts/maocheck.py book BEFORE` from this skill's folder. If the script is not installed, list every sheet including hidden ones, the formula and dropdown counts, and any errors.
+Copy the live file now, even if you have one from earlier, and keep that copy as BEFORE in a scratch folder, not beside the original. Note its modified time. Then run `python3 scripts/maocheck.py book BEFORE` from this skill's folder. If the script is not installed, list every sheet including hidden ones, the formula and dropdown counts, and any errors.
 
 If you hold an older copy, compare them. New sheets, notes and changed values are the owner's work.
 
@@ -35,7 +35,7 @@ Follow the workbook's own structure, formats and formulas. Extend formulas and t
 
 Most code libraries save formulas without their results, so the dashboard shows 0 in previews. Some engines keep old saved results instead of recalculating them, so clear the saved results first (an openpyxl save does this). Then recalculate, for example `soffice --headless --convert-to xlsx --outdir OUT FILE`, then run:
 
-`scripts/maocheck.py book AFTER --against BEFORE`
+`python3 scripts/maocheck.py book AFTER --against BEFORE`
 
 The check covers values, sheets, dropdowns, charts and comments, not formatting, so look at the changed sheets as well. It must report no missing sheets, no lost dropdowns, no errors and no formulas without results. Read the list of changed cells: each one should be yours. Then read the list of changed formula results. Work out the new totals yourself first, and check that they appear there: a clean check with unmoved totals means the file was not recalculated. Check that the dashboard total equals the sum of the sheets under it. If the conversion changed formatting or charts, open the original and carry across only the changed values, together with the new formula results.
 

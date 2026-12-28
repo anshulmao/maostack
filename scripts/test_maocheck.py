@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import maocheck  # noqa: E402
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 
@@ -25,7 +26,7 @@ def workbook(path, sheets):
             + "</Relationships>")
         for i, n in enumerate(names):
             z.writestr(f"xl/worksheets/sheet{i}.xml",
-                       f'<worksheet xmlns="{MAIN}" xmlns:x14="x"><sheetData><row>{sheets[n]}</row></sheetData>'
+                       f'<worksheet xmlns="{MAIN}" xmlns:x14="{X14}"><sheetData><row>{sheets[n]}</row></sheetData>'
                        + ("<x14:dataValidation/>" if n == "Rules" else "") + "</worksheet>")
 
 
@@ -90,6 +91,28 @@ class Checks(unittest.TestCase):
         out = run("diff", self.dir / "a.docx", self.dir / "b.docx")[1]
         self.assertIn("+ Fee is 120", out)
         self.assertNotIn("Notice", out)
+
+    def test_dropdowns_are_counted_whatever_the_prefix(self):
+        for tag, space in (("s:dataValidation", f'xmlns:s="{MAIN}"'), ("q:dataValidation", f'xmlns:q="{X14}"')):
+            for name, rule in (("old", f"<{tag} {space}/>"), ("new", "")):
+                workbook(self.dir / f"{name}.xlsx", {"One": f'<c r="A1"><v>1</v></c>{rule}'})
+            code, out = run("book", self.dir / "new.xlsx", "--against", self.dir / "old.xlsx")
+            self.assertEqual(code, 1, tag)
+            self.assertIn("dropdown rules fell from 1 to 0", out)
+
+    def test_pack_leaves_out_private_files(self):
+        root = self.dir / "stack"
+        names = [".env", ".git/config", "scripts/maocheck.py", "skills/demo/.env", "skills/demo/notes.txt",
+                 "skills/demo/assets/a.svg", "skills/demo/assets/site.key", "skills/demo/scripts/.env.local"]
+        for name in names:
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text("x")
+        (root / "skills/demo/SKILL.md").write_text("Run scripts/maocheck.py")
+        run("pack", root, self.dir / "out")
+        self.assertEqual([f.name for f in (self.dir / "out").iterdir()], ["demo.zip"])
+        with zipfile.ZipFile(self.dir / "out" / "demo.zip") as z:
+            self.assertEqual(sorted(z.namelist()),
+                             ["demo/SKILL.md", "demo/assets/a.svg", "demo/scripts/maocheck.py"])
 
     def test_skills_and_privacy(self):
         skill = self.dir / "s" / "demo"

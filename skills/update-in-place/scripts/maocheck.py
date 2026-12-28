@@ -9,7 +9,7 @@ Python 3.8+ standard library only. Reads files, never changes them.
   maocheck.py book   FILE [--against OLD]     workbook health; with --against, what was lost
   maocheck.py skills DIR                      skills that mention files they do not contain
   maocheck.py privacy DIR [--terms FILE]      emails, local paths, keys, plus your own terms
-  maocheck.py pack   ROOT OUTDIR              zip each skill, plus the whole stack
+  maocheck.py pack   ROOT OUTDIR              zip each skill, leaving out hidden and private files
 
 Exit code: 0 clean, 1 problems found, 2 could not run.
 """
@@ -25,6 +25,7 @@ W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 S = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+X14 = "{http://schemas.microsoft.com/office/spreadsheetml/2009/9/main}"
 TEXT_TYPES = {".md", ".txt", ".csv", ".json", ".html", ".sql", ".py", ".js", ".yaml", ".yml"}
 
 
@@ -143,8 +144,8 @@ class Book:
             if value not in (None, "") or f is not None:
                 cells[ref] = ("=" + f.text) if f is not None and f.text else value
         # Dropdowns live in two places: the standard list and Excel's x14 extension list.
-        standard = len(re.findall(rb"<dataValidation[ />]", raw))
-        extended = len(re.findall(rb"<x14:dataValidation[ />]", raw))
+        standard = sum(1 for _ in root.iter(S + "dataValidation"))
+        extended = sum(1 for _ in root.iter(X14 + "dataValidation"))
         return {"state": state, "cells": cells, "results": results, "formulas": formulas, "uncached": uncached,
                 "errors": errors, "validations": standard, "x14": extended}
 
@@ -339,33 +340,37 @@ def cmd_privacy(args):
     return 1 if hits else 0
 
 
+PACKED_FOLDERS = {"agents", "assets", "reference", "references", "scripts", "templates"}
+PRIVATE_TYPES = {".pem", ".key", ".p12", ".pfx", ".log", ".sqlite", ".sqlite3", ".db", ".pyc"}
+
+
+def packable(path):
+    """Only SKILL.md, a licence and the known folders ship; hidden, linked and private files never do."""
+    if any(part.startswith((".", "__")) for part in path.parts) or path.suffix.lower() in PRIVATE_TYPES:
+        return False
+    return path.parts[0] in PACKED_FOLDERS if len(path.parts) > 1 else path.stem in ("SKILL", "LICENSE", "NOTICE")
+
+
 def cmd_pack(args):
     root, out = Path(args.root).resolve(), Path(args.outdir).resolve()
     skills = sorted((root / "skills").glob("*/SKILL.md"))
     if not skills:
         fail(f"no skills/*/SKILL.md under {root}")
     if out == root or root in out.parents:
-        fail("OUTDIR must be outside ROOT, or the stack zip would contain itself")
+        fail("OUTDIR must be outside ROOT, or the zips would end up in the stack")
     out.mkdir(parents=True, exist_ok=True)
     shared = root / "scripts" / "maocheck.py"
-    stack = out / f"{root.name}.zip"
-    everything = {f.relative_to(root): f for f in root.rglob("*")
-                  if f.is_file() and "__pycache__" not in f.parts}
-    # The script has one source; each skill that uses it gets a copy at pack time.
     for skill in skills:
+        folder = skill.parent
+        files = {f.relative_to(folder): f for f in folder.rglob("*") if f.is_file() and not f.is_symlink()}
+        skipped = sorted(str(n) for n in files if not packable(n))
+        # The script has one source; each skill that uses it gets the current copy.
         if "scripts/maocheck.py" in skill.read_text(encoding="utf-8"):
-            everything[skill.parent.relative_to(root) / "scripts" / shared.name] = shared
-    for skill in skills:
-        folder = skill.parent.relative_to(root)
-        target = out / f"{folder.name}.zip"
-        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
-            for name in sorted(n for n in everything if folder in n.parents):
-                z.write(everything[name], name.relative_to(folder.parent))
-        print(target.name)
-    with zipfile.ZipFile(stack, "w", zipfile.ZIP_DEFLATED) as z:
-        for name in sorted(everything):
-            z.write(everything[name], Path(root.name) / name)
-    print(stack.name)
+            files[Path("scripts/maocheck.py")] = shared
+        with zipfile.ZipFile(out / f"{folder.name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for name in sorted(n for n in files if packable(n)):
+                z.write(files[name], Path(folder.name) / name)
+        print(f"{folder.name}.zip" + (f" (left out {', '.join(skipped)})" if skipped else ""))
     return 0
 
 
