@@ -10,6 +10,10 @@ Use skills when present; never assume a plugin, model or fresh device can read t
 | Visual design from references | extract-taste + ui-ux-pro-max + Capture when available | Design spec / tested preview |
 | Spoken brain dump to written draft | anshul-writing-voice | Voice-preserving draft and revisions |
 | Career-target company research | career-company-research | Verified company/role brief |
+| Changes to an existing contract, report, proposal or deck | revise-document | New version plus a diff of what moved |
+| Changes to a spreadsheet or tracker in use | update-in-place | Same file, checked against the earlier copy |
+| Catch-up, open actions, "what can you take off me" | clear-my-plate | Numbered offers, then finished outputs |
+| Step back on a whole product, codebase or plan | deep-review (checkpoint-audit for a software audit at one revision) | Ranked questions and a simplification plan |
 | Website copy parity | copy-sync recipe | Stable content inventory, approved diff, parity tests |
 | Trace/evaluation design | trace-to-eval recipe | De-identified scenario matrix, judge rubric, fixtures |
 | Prototype exploration | prototype-lab recipe | Scoped tested flow, private preview, limits |
