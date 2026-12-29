@@ -9,7 +9,6 @@ Python 3.8+ standard library only. Reads files, never changes them.
   maocheck.py book   FILE [--against OLD]     workbook health; with --against, what was lost
   maocheck.py skills DIR                      skills that mention files they do not contain
   maocheck.py privacy DIR [--terms FILE]      emails, local paths, keys, plus your own terms
-  maocheck.py pack   ROOT OUTDIR              zip each skill, leaving out hidden and private files
 
 Exit code: 0 clean, 1 problems found, 2 could not run.
 """
@@ -340,40 +339,6 @@ def cmd_privacy(args):
     return 1 if hits else 0
 
 
-PACKED_FOLDERS = {"agents", "assets", "reference", "references", "scripts", "templates"}
-PRIVATE_TYPES = {".pem", ".key", ".p12", ".pfx", ".log", ".sqlite", ".sqlite3", ".db", ".pyc"}
-
-
-def packable(path):
-    """Only SKILL.md, a licence and the known folders ship; hidden, linked and private files never do."""
-    if any(part.startswith((".", "__")) for part in path.parts) or path.suffix.lower() in PRIVATE_TYPES:
-        return False
-    return path.parts[0] in PACKED_FOLDERS if len(path.parts) > 1 else path.stem in ("SKILL", "LICENSE", "NOTICE")
-
-
-def cmd_pack(args):
-    root, out = Path(args.root).resolve(), Path(args.outdir).resolve()
-    skills = sorted((root / "skills").glob("*/SKILL.md"))
-    if not skills:
-        fail(f"no skills/*/SKILL.md under {root}")
-    if out == root or root in out.parents:
-        fail("OUTDIR must be outside ROOT, or the zips would end up in the stack")
-    out.mkdir(parents=True, exist_ok=True)
-    shared = root / "scripts" / "maocheck.py"
-    for skill in skills:
-        folder = skill.parent
-        files = {f.relative_to(folder): f for f in folder.rglob("*") if f.is_file() and not f.is_symlink()}
-        skipped = sorted(str(n) for n in files if not packable(n))
-        # The script has one source; each skill that uses it gets the current copy.
-        if "scripts/maocheck.py" in skill.read_text(encoding="utf-8"):
-            files[Path("scripts/maocheck.py")] = shared
-        with zipfile.ZipFile(out / f"{folder.name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
-            for name in sorted(n for n in files if packable(n)):
-                z.write(files[name], Path(folder.name) / name)
-        print(f"{folder.name}.zip" + (f" (left out {', '.join(skipped)})" if skipped else ""))
-    return 0
-
-
 def main():
     if hasattr(sys.stdout, "reconfigure"):  # Windows consoles default to a narrow code page
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -390,7 +355,6 @@ def main():
     p = sub.add_parser("skills"); p.add_argument("dir"); p.set_defaults(run=cmd_skills)
     p = sub.add_parser("privacy"); p.add_argument("dir"); p.add_argument("--terms", metavar="FILE")
     p.set_defaults(run=cmd_privacy)
-    p = sub.add_parser("pack"); p.add_argument("root"); p.add_argument("outdir"); p.set_defaults(run=cmd_pack)
     args = parser.parse_args()
     return args.run(args)
 
